@@ -9,6 +9,7 @@ on:
       - 'background.js'
       - 'windowed_fullscreen.js'
       - 'fullscreen_guard.js'
+      - 'options.html'
       - 'icons/**'
       - '.github/workflows/store_package.yml'
   workflow_dispatch:
@@ -45,6 +46,7 @@ jobs:
             background.js \
             windowed_fullscreen.js \
             fullscreen_guard.js \
+            options.html \
             icons
           echo "PACKAGE=$PACKAGE" >> "$GITHUB_ENV"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"

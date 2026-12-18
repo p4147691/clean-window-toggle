@@ -1,5 +1,5 @@
 (() => {
-const RUNTIME_VERSION = "2.3.26";
+const RUNTIME_VERSION = "2.3.28";
 const RUNTIME_KEY = "__cleanWindowRuntimeV1";
 const MESSAGE_BRIDGE_KEY = "__cleanWindowRuntimeMessageBridgeV1";
 const previousRuntime = globalThis[RUNTIME_KEY];
@@ -49,20 +49,9 @@ function installStyles() {
     }
 
     #${TAB_STRIP_ID},
-    #${TAB_STRIP_ID} *,
-    #${BORDER_ID} {
+    #${TAB_STRIP_ID} * {
       visibility: visible !important;
       box-sizing: border-box !important;
-    }
-
-    #${BORDER_ID} {
-      position: fixed !important;
-      inset: 0 !important;
-      display: block !important;
-      border: 2px solid #d9b84f !important;
-      box-shadow: inset 0 0 4px rgba(217, 184, 79, 0.32) !important;
-      pointer-events: none !important;
-      z-index: 2147483647 !important;
     }
 
     #${TAB_STRIP_ID} {
@@ -184,14 +173,7 @@ function installStyles() {
   (document.head || document.documentElement).append(style);
 }
 
-function renderGoldBorder(active) {
-  document.getElementById(BORDER_ID)?.remove();
-  if (!active) return;
-  const border = document.createElement("div");
-  border.id = BORDER_ID;
-  border.setAttribute("aria-hidden", "true");
-  document.documentElement.append(border);
-}
+function removeLegacyGoldBorder() { document.getElementById(BORDER_ID)?.remove(); }
 
 function renderTabStrip(state) {
   document.getElementById(TAB_STRIP_ID)?.remove();
@@ -205,7 +187,6 @@ function renderTabStrip(state) {
   document.documentElement.setAttribute(ACTIVE_ATTRIBUTE, "");
   document.documentElement.setAttribute(MODE_ATTRIBUTE, state.mode || "clean");
   installStyles();
-  renderGoldBorder(state.mode === "windowed-fullscreen" && document.documentElement.hasAttribute(ROOT_ATTRIBUTE));
   if (!Array.isArray(state.tabs) || state.tabs.length < 2) return;
 
   const strip = document.createElement("div");
@@ -303,7 +284,6 @@ function applyFullscreenTarget(target, preserveScroll = false) {
   fullscreenTarget = target;
   document.documentElement.setAttribute(ROOT_ATTRIBUTE, "");
   fullscreenTarget.setAttribute(TARGET_ATTRIBUTE, "");
-  renderGoldBorder(true);
   if (!preserveScroll) window.scrollTo(0, 0);
   dispatchFullscreenResize();
   return true;
@@ -351,7 +331,6 @@ function stopFullscreenRepairWatch() {
 
 function clearWindowedFullscreenVisuals(restoreScroll = true) {
   stopFullscreenRepairWatch();
-  renderGoldBorder(false);
   document.documentElement.removeAttribute(ROOT_ATTRIBUTE);
   document.documentElement.removeAttribute("data-clean-window-page-fullscreen");
   fullscreenTarget?.removeAttribute(TARGET_ATTRIBUTE);
@@ -445,7 +424,7 @@ const runtimeApi = {
   dispose: disposeRuntime,
   handleMessage: handleRuntimeMessage
 };
-globalThis[RUNTIME_KEY] = runtimeApi;
+globalThis[RUNTIME_KEY] = runtimeApi; removeLegacyGoldBorder();
 
 if (!globalThis[MESSAGE_BRIDGE_KEY]) {
   const bridge = (message, sender, sendResponse) => {
