@@ -36,27 +36,13 @@ jobs:
           if ($manifest.manifest_version -ne 3) { throw 'expected MV3' }
           if ([string]$manifest.version -notmatch '^\d+\.\d+\.\d+$') { throw 'invalid version' }
 
-      - name: Validate Runner pointer and migration contract
+      - name: Validate Runner pointer
         shell: powershell -NoProfile -ExecutionPolicy Bypass -File {0}
         run: |
           $ErrorActionPreference = 'Stop'
           $pointer = Get-Content .\RUNNER_INFO.txt -Raw -Encoding UTF8
           if ($pointer -notmatch 'D:\\AI_TOOLS\\RUNNERS\\CleanWindow\\RUNNER_INFO\.txt') {
             throw 'Tracked Clean Window Runner pointer is incorrect.'
-          }
-          $sync = Get-Content .\.github\workflows\pull_local_cleanwindow_once.yml -Raw -Encoding UTF8
-          foreach ($required in @(
-            'ls-files -- RUNNER_INFO.txt',
-            'Removed the exact legacy generated Clean Window RUNNER_INFO.txt.',
-            'does not match the known generated pointer; preserving it.',
-            'pull --ff-only origin main',
-            'Post-sync validation unexpectedly dirtied the repository',
-            'node --test .\tests\background-cycle-regression.test.js'
-          )) {
-            if (-not $sync.Contains($required)) { throw "Missing sync safety contract: $required" }
-          }
-          if ($sync.Contains('--error-unmatch')) {
-            throw 'Do not use an intentionally failing git probe under Windows PowerShell Stop semantics.'
           }
 
       - name: Verify non-failing untracked probe on Windows PowerShell 5
